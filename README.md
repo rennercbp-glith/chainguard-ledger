@@ -1,42 +1,46 @@
 # ChainGuard Ledger — Arquitetura de Rastreabilidade Encadeada
 
-> Proposta de camada lógica de integridade transacional baseada em continuidade de estado, descarte de dados temporários e bloqueio silencioso (`ERRO`).
-> *Em palavras simples: não basta anotar o que saiu de uma conta e foi para outra. O sistema precisa provar **quem é** e **quem pode** dar aquele passo agora, apagar o temporário em seguida e travar sem dar pistas.*
+Proposta de camada lógica de integridade transacional baseada em continuidade de estado, assinatura, descarte de dados temporários e resposta genérica de bloqueio (`ERRO`).
+
+Em palavras simples: não basta anotar o que saiu de uma conta e foi para outra. A proposta é verificar quem pode dar aquele passo naquele momento. Esta demo simula essa verificação com chaves geradas no próprio navegador, sem autenticar pessoas.
 
 ## 1. O problema
-Em muitas operações digitais, o titular é validado na entrada, mas os movimentos seguintes são avaliados de forma isolada. Isso abre espaço para:
 
-- **Repetição (replay) e manipulação de sequência:** tentar usar de novo um código que já funcionou.
-- **Rastrear o ativo sem governar quem autoriza:** acompanhar o caminho do saldo sem amarrar quem pode mexer nele naquele momento.
-- **Erros detalhados demais:** dizer o que falhou entrega um mapa ao invasor.
+- **Replay e sequência:** reutilizar uma autorização que já funcionou.
+- **Rastro sem autorização:** acompanhar o saldo sem controlar quem pode movê-lo.
+- **Erros detalhados:** explicar a falha ajuda o invasor.
 
-## 2. A solução proposta
-Uma camada complementar sobre as credenciais que a instituição já possui:
+## 2. O que a demo faz
 
-1. **Estado encadeado:** cada operação se liga ao último registro confirmado. *Se pular um elo, a corrente trava.*
-2. **Ciclo efêmero (criar → confirmar → apagar):** o dado temporário cumpre o papel e é descartado.
-3. **Bloqueio silencioso:** resposta genérica para fora, motivo real só na auditoria interna.
-4. **Recuperação sem perda de histórico (planejada):** revalidar o titular e emitir nova autorização mantendo o livro anterior.
+1. Liga cada operação ao último registro confirmado.
+2. Assina cada operação com a chave da conta de origem (ECDSA P-256).
+3. Segue o ciclo criar, confirmar e apagar, com validade de 60 segundos.
+4. Controla o saldo das contas simuladas.
+5. Responde `ERRO` e registra o motivo na auditoria.
 
 ## 3. Como testar
+
 Abra o `index.html` em um navegador atualizado.
 
 1. Clique em **Criar desafio**.
-2. Clique em **Confirmar e apagar** e veja o novo elo no livro.
+2. Clique em **Confirmar e apagar** e veja o novo elo.
 3. Clique em **Testar replay** e **Testar adulteração** para ver o `ERRO`.
 
-Na demo, a auditoria interna aparece na tela só para fins de explicação.
+Na demo, a auditoria interna aparece na tela apenas para explicação.
 
-## 4. Escopo e limitações
-Prova de conceito que roda apenas no navegador. *É o começo da conversa, não um sistema bancário.*
+## 4. Limitações
 
-- Não há assinaturas, chaves nem autenticação de identidade
-- A cadeia é única e não controla saldos
-- Quem controla a página pode recalcular a cadeia
-- Não usar com valores ou dados reais
+- Não há login: qualquer usuário da página pode escolher a conta de origem.
+- Há uma chave por conta, não uma chave por transação.
+- Quem controla a página controla as chaves e pode reescrever tudo.
+- ECDSA usa curva elíptica e não é pós-quântico.
+- Os dados somem ao recarregar a página.
+- Não usar com valores ou dados reais.
 
 ## 5. Próximos passos
-- Assinar transações e autenticar o titular
-- Validar em um servidor
-- Implementar revogação e recuperação
-- Escrever o modelo de ameaça
+
+- Autenticar o titular.
+- Validar em um servidor.
+- Implementar revogação e recuperação.
+- Avaliar assinaturas pós-quânticas, como ML-DSA.
+- Escrever o modelo de ameaça.
