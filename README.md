@@ -1,6 +1,6 @@
 # ChainGuard Ledger — Arquitetura de Rastreabilidade Encadeada
 
-> Proposta de camada lógica de integridade transacional baseada em continuidade de estado, descarte de dados temporários e bloqueio silencioso (`ERRO 702`).
+> Proposta de camada lógica de integridade transacional baseada em continuidade de estado, descarte de dados temporários e bloqueio silencioso (`ERRO`).
 > *Em palavras simples: não basta anotar o que saiu de uma conta e foi para outra. O sistema precisa provar **quem é** e **quem pode** dar aquele passo agora, apagar o temporário em seguida e travar sem dar pistas.*
 
 ## 1. O problema
@@ -23,7 +23,7 @@ Abra o `index.html` em um navegador atualizado.
 
 1. Clique em **Criar desafio**.
 2. Clique em **Confirmar e apagar** e veja o novo elo no livro.
-3. Clique em **Testar replay** e **Testar adulteração** para ver o `ERRO 702`.
+3. Clique em **Testar replay** e **Testar adulteração** para ver o `ERRO`.
 
 Na demo, a auditoria interna aparece na tela só para fins de explicação.
 
