@@ -119,8 +119,8 @@ function registrar(msg, classe) {
 }
 
 function bloquear(motivo) {
-  responder("ERRO 702 — Operação bloqueada.", "err");
-  registrar("ERRO 702: " + motivo, "err");
+  responder("ERRO — Operação bloqueada.", "err");
+  registrar("ERRO: " + motivo, "err");
 }
 
 async function render() {
