@@ -1,293 +1,218 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChainGuard Ledger — Simulador de Rastreabilidade Encadeada</title>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --panel: #131a26;
-      --panel-2: #192232;
-      --text: #e6edf7;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --border: #263247;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    h1 { margin: 0 0 6px; font-size: 1.35rem; }
-    .sub { color: var(--muted); font-size: 0.92rem; margin: 0; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, button {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 0.92rem;
-    }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: opacity 0.15s ease;
-    }
-    button:hover { opacity: 0.9; }
-    .btn-primary { background: #0284c7; border-color: #0284c7; }
-    .btn-ok { background: #15803d; border-color: #15803d; }
-    .btn-warn { background: #b45309; border-color: #b45309; }
-    .btn-err { background: #b91c1c; border-color: #b91c1c; }
-    .row-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
-    .status-box {
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      word-break: break-word;
-    }
-    .badge-ok { color: var(--ok); font-weight: 700; }
-    .badge-err { color: var(--err); font-weight: 700; }
-    .badge-warn { color: var(--warn); font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
-    .log {
-      max-height: 220px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      display: grid;
-      gap: 6px;
-    }
-    .log-item { padding: 7px 10px; border-radius: 6px; background: var(--panel-2); }
-    .muted { color: var(--muted); font-size: 0.84rem; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChainGuard Ledger — Simulador conceitual</title>
+<style>
+  :root { --bg:#0b0f17; --panel:#131a26; --panel-2:#192232; --text:#e6edf7; --muted:#94a3b8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --border:#263247; color-scheme:dark; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+  body { margin:0; padding:20px; background:var(--bg); color:var(--text); line-height:1.45; }
+  .wrap { max-width:960px; margin:0 auto; display:grid; gap:16px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; min-width:0; }
+  h1 { margin:0 0 6px; font-size:1.35rem; }
+  h2 { margin:0 0 10px; font-size:1.05rem; }
+  .muted { color:var(--muted); font-size:.88rem; margin:0; }
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; }
+  label, .rotulo { display:block; font-size:.82rem; color:var(--muted); margin:10px 0 4px; }
+  input, button { width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border); background:var(--panel-2); color:var(--text); font-size:.92rem; }
+  button { cursor:pointer; font-weight:600; }
+  .btn-primary { background:#0369a1; } .btn-ok { background:#15803d; } .btn-warn { background:#b45309; } .btn-err { background:#b91c1c; }
+  .row-btns { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:10px; }
+  .box, .log-item { padding:8px 10px; border-radius:8px; background:var(--panel-2); font-family:ui-monospace,Consolas,monospace; font-size:.82rem; word-break:break-word; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .err { color:var(--err); }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+  .log { max-height:220px; overflow-y:auto; display:grid; gap:6px; }
+</style>
 </head>
 <body>
-  <div class="wrap">
+<div class="wrap">
+  <div class="card">
+    <h1>ChainGuard Ledger — Simulador conceitual</h1>
+    <p class="muted">Encadeamento com SHA-256 e ciclo criar, confirmar e apagar. Sem assinaturas nem servidor: não protege valores reais.</p>
+  </div>
+
+  <div class="grid-2">
     <div class="card">
-      <h1>ChainGuard Ledger — Simulador de Rastreabilidade Encadeada</h1>
-      <p class="sub">
-        Demonstração visual da camada lógica acoplada às validações/chaves existentes: encadeamento de estado, ciclo efêmero (<em>criar → confirmar → apagar</em>) e bloqueio silencioso (<strong>ERRO 702</strong>).
-      </p>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h2 style="margin:0 0 10px; font-size:1.05rem;">1. Operação & Estado Efêmero</h2>
-        <label for="sender">Conta Origem (Quem envia / Quem pode)</label>
-        <input id="sender" value="CONTA-A (Titular Validado)" />
-
-        <label for="receiver" style="margin-top:8px;">Conta Destino (Quem recebe / Identidade)</label>
-        <input id="receiver" value="CONTA-B (Recebedor Identificado)" />
-
-        <label for="amount" style="margin-top:8px;">Valor da Operação (R$)</label>
-        <input id="amount" type="number" value="1500" min="1" />
-
-        <div class="row-btns">
-          <button class="btn-primary" onclick="createChallenge()">1. Criar Desafio</button>
-          <button class="btn-ok" onclick="confirmTx()">2. Confirmar & Apagar</button>
-          <button class="btn-warn" onclick="clearTemp()">Apagar Temporário</button>
-        </div>
-
-        <div style="margin-top:12px;">
-          <label>Estado Temporário Atual</label>
-          <div id="tempState" class="status-box">[APAGADO / VAZIO — CICLO CONCLUÍDO]</div>
-        </div>
+      <h2>1. Operação</h2>
+      <label for="sender">Conta de origem (declarada, não autenticada)</label>
+      <input id="sender" value="CONTA-A" maxlength="60">
+      <label for="receiver">Conta de destino</label>
+      <input id="receiver" value="CONTA-B" maxlength="60">
+      <label for="amount">Valor (R$)</label>
+      <input id="amount" type="number" value="1500" min="0.01" step="0.01">
+      <div class="row-btns">
+        <button class="btn-primary" id="btnCriar">Criar desafio</button>
+        <button class="btn-ok" id="btnConfirmar">Confirmar e apagar</button>
+        <button class="btn-warn" id="btnLimpar">Apagar temporário</button>
       </div>
+      <span class="rotulo">Estado temporário</span>
+      <div id="tempState" class="box"></div>
+    </div>
 
-      <div class="card">
-        <h2 style="margin:0 0 10px; font-size:1.05rem;">2. Simulador de Ataque & Resposta</h2>
-        <p class="muted" style="margin:0 0 10px;">
-          Teste o que acontece quando alguém tenta repetir uma aprovação antiga ou quebrar o encadeamento.
-        </p>
-
-        <div class="row-btns">
-          <button class="btn-err" onclick="simulateReplay()">Testar Replay Attack</button>
-          <button class="btn-err" onclick="simulateTamper()">Testar Quebra de Elo</button>
-        </div>
-
-        <div style="margin-top:12px;">
-          <label>Última Resposta Externa do Sistema</label>
-          <div id="externalResponse" class="status-box">AGUARDANDO AÇÃO</div>
-        </div>
-
-        <div style="margin-top:12px;">
-          <label>Integridade da Cadeia</label>
-          <div id="chainStatus" class="status-box"><span class="badge-ok">ÍNTEGRA</span> — Último elo: <span id="lastHash">GENESIS-0001</span></div>
-        </div>
+    <div class="card">
+      <h2>2. Testes de ataque</h2>
+      <div class="row-btns">
+        <button class="btn-err" id="btnReplay">Testar replay</button>
+        <button class="btn-err" id="btnTamper">Testar adulteração</button>
       </div>
-    </div>
-
-    <div class="card">
-      <h2 style="margin:0 0 10px; font-size:1.05rem;">3. Livro-Caixa Encadeado</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Origem → Destino</th>
-            <th>Valor</th>
-            <th>Elo Anterior</th>
-            <th>Prova do Elo</th>
-          </tr>
-        </thead>
-        <tbody id="ledgerBody"></tbody>
-      </table>
-    </div>
-
-    <div class="card">
-      <h2 style="margin:0 0 10px; font-size:1.05rem;">4. Registro Interno (Auditoria)</h2>
-      <div id="auditLog" class="log"></div>
+      <span class="rotulo">Última resposta</span>
+      <div id="resposta" class="box" role="status">Aguardando ação</div>
+      <span class="rotulo">Integridade da cadeia</span>
+      <div id="chainStatus" class="box"></div>
     </div>
   </div>
 
-  <script>
-    let chain = [
-      { idx: 0, route: "SISTEMA → CONTA-A", amount: 10000, prev: "NONE", proof: "GENESIS-0001" }
-    ];
-    let tempChallenge = null;
-    let lastConfirmedProof = null;
+  <div class="card">
+    <h2>3. Livro-caixa encadeado</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>Origem → Destino</th><th>Valor</th><th>Elo anterior</th><th>Prova</th></tr></thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </div>
 
-    function simpleProof(input) {
-      let h = 2166136261;
-      for (let i = 0; i < input.length; i++) {
-        h ^= input.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return "EL-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0");
+  <div class="card">
+    <h2>4. Auditoria interna (visível só para a demo)</h2>
+    <div id="auditLog" class="log"></div>
+  </div>
+</div>
+
+<script>
+const chain = [];
+const usados = new Set();      // nonces já consumidos
+let desafio = null;
+let ultimoConfirmado = null;   // guardado apenas para o teste de replay
+let ocupado = false;           // evita cliques simultâneos
+
+const $ = id => document.getElementById(id);
+const curto = h => h === "NONE" ? h : h.slice(0, 12) + "…";
+
+async function hashElo({ idx, sender, receiver, amount, prev, nonce }) {
+  const dados = new TextEncoder().encode(JSON.stringify([idx, sender, receiver, amount, prev, nonce]));
+  const buf = await crypto.subtle.digest("SHA-256", dados);
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function verificarCadeia(c) {
+  for (let i = 0; i < c.length; i++) {
+    if (c[i].idx !== i) return false;
+    if (c[i].prev !== (i === 0 ? "NONE" : c[i - 1].proof)) return false;
+    if (c[i].proof !== await hashElo(c[i])) return false;
+  }
+  return true;
+}
+
+function responder(texto, classe) {
+  $("resposta").textContent = texto;
+  $("resposta").className = "box " + classe;
+}
+
+function registrar(msg, classe) {
+  const item = document.createElement("div");
+  item.className = "log-item " + classe;
+  item.textContent = `[${new Date().toLocaleTimeString("pt-BR")}] ${msg}`;
+  $("auditLog").prepend(item);
+}
+
+function bloquear(motivo) {
+  responder("ERRO 702 — Operação bloqueada.", "err");
+  registrar("ERRO 702: " + motivo, "err");
+}
+
+async function render() {
+  $("tempState").textContent = desafio
+    ? `Nonce ${desafio.nonce.slice(0, 8)} | ${desafio.sender} → ${desafio.receiver} | R$ ${desafio.amount} | elo ${curto(desafio.prev)}`
+    : "Vazio";
+
+  $("ledgerBody").replaceChildren(...chain.map(t => {
+    const tr = document.createElement("tr");
+    for (const valor of [`TX-${t.idx}`, `${t.sender} → ${t.receiver}`,
+         "R$ " + t.amount.toLocaleString("pt-BR"), curto(t.prev), curto(t.proof)]) {
+      const td = document.createElement("td");
+      td.textContent = valor;   // textContent impede XSS
+      tr.append(td);
     }
+    return tr;
+  }));
 
-    function addLog(msg, type = "ok") {
-      const logEl = document.getElementById("auditLog");
-      const now = new Date().toLocaleTimeString("pt-BR");
-      const color = type === "err" ? "var(--err)" : type === "warn" ? "var(--warn)" : "var(--ok)";
-      const item = document.createElement("div");
-      item.className = "log-item";
-      item.innerHTML = `<span style="color:var(--muted)">[${now}]</span> <span style="color:${color};font-weight:700">[${type.toUpperCase()}]</span> ${msg}`;
-      logEl.prepend(item);
-    }
+  const integra = await verificarCadeia(chain);
+  $("chainStatus").textContent = integra
+    ? `ÍNTEGRA — último elo ${curto(chain.at(-1).proof)}`
+    : "CORROMPIDA";
+  $("chainStatus").className = "box " + (integra ? "ok" : "err");
+}
 
-    function render() {
-      const last = chain[chain.length - 1];
-      document.getElementById("lastHash").textContent = last.proof;
+function criarDesafio() {
+  const sender = $("sender").value.trim();
+  const receiver = $("receiver").value.trim();
+  const amount = Number($("amount").value);
+  if (!sender || !receiver || !Number.isFinite(amount) || amount <= 0) {
+    return bloquear("parâmetros inválidos.");
+  }
+  desafio = Object.freeze({ idx: chain.length, sender, receiver, amount,
+                            prev: chain.at(-1).proof, nonce: crypto.randomUUID() });
+  responder("Desafio ativo — aguardando confirmação.", "warn");
+  registrar(`Desafio ${desafio.nonce.slice(0, 8)} criado.`, "warn");
+}
 
-      const tempEl = document.getElementById("tempState");
-      if (!tempChallenge) {
-        tempEl.innerHTML = `<span class="badge-ok">[APAGADO / VAZIO — CICLO CONCLUÍDO]</span>`;
-      } else {
-        tempEl.innerHTML = `Token: <strong>${tempChallenge.token}</strong> | Elo base: <strong>${tempChallenge.prevProof}</strong> | Valor: <strong>R$ ${tempChallenge.amount}</strong>`;
-      }
+// Único caminho de entrada no livro: os testes de ataque também passam por aqui.
+async function aplicar(tx) {
+  if (!tx) return bloquear("não há desafio ativo.");
+  if (usados.has(tx.nonce)) return bloquear("nonce já consumido (replay).");
+  if (tx.idx !== chain.length || tx.prev !== chain.at(-1).proof) return bloquear("fora da sequência.");
+  if (!await verificarCadeia(chain)) return bloquear("cadeia corrompida.");
 
-      const tbody = document.getElementById("ledgerBody");
-      tbody.innerHTML = chain.map(row => `
-        <tr>
-          <td>TX-0${row.idx}</td>
-          <td>${row.route}</td>
-          <td>R$ ${row.amount.toLocaleString("pt-BR")}</td>
-          <td><code>${row.prev}</code></td>
-          <td><code>${row.proof}</code></td>
-        </tr>
-      `).join("");
-    }
+  chain.push({ ...tx, proof: await hashElo(tx) });
+  usados.add(tx.nonce);
+  ultimoConfirmado = tx;
+  desafio = null;
+  responder(`200 OK — TX-${tx.idx} confirmada e temporário apagado.`, "ok");
+  registrar(`TX-${tx.idx} confirmada.`, "ok");
+}
 
-    function createChallenge() {
-      const sender = document.getElementById("sender").value.trim();
-      const receiver = document.getElementById("receiver").value.trim();
-      const amount = Number(document.getElementById("amount").value);
-      const last = chain[chain.length - 1];
+async function testarReplay() {
+  if (!ultimoConfirmado) return responder("Confirme uma operação antes de testar o replay.", "warn");
+  registrar("Teste: reenviando a última operação confirmada.", "warn");
+  await aplicar(ultimoConfirmado);
+}
 
-      if (!sender || !receiver || !amount || amount <= 0) {
-        triggerError702("Parâmetros inválidos na criação de desafio.");
-        return;
-      }
+async function testarAdulteracao() {
+  if (chain.length < 2) return responder("Confirme uma operação antes de testar a adulteração.", "warn");
+  const copia = chain.map(t => ({ ...t }));   // o livro original não é alterado
+  copia.at(-1).receiver = "CONTA-DO-ATACANTE";
+  if (await verificarCadeia(copia)) {
+    responder("FALHA: a adulteração não foi detectada.", "err");
+  } else {
+    bloquear("destinatário trocado em uma cópia do livro; a prova não confere.");
+  }
+}
 
-      const token = simpleProof(`${last.proof}|${sender}|${receiver}|${amount}|${Date.now()}`);
-      tempChallenge = { token, sender, receiver, amount, prevProof: last.proof };
-      document.getElementById("externalResponse").innerHTML = `<span class="badge-warn">DESAFIO ATIVO</span> — Aguardando confirmação única.`;
-      addLog(`Desafio temporário criado (${token}) vinculado ao elo ${last.proof}.`, "warn");
-      render();
-    }
+async function executar(acao) {
+  if (ocupado) return;
+  ocupado = true;
+  try { await acao(); await render(); }
+  catch (e) { bloquear("falha interna: " + e.message); }
+  finally { ocupado = false; }
+}
 
-    function confirmTx() {
-      const last = chain[chain.length - 1];
-      if (!tempChallenge || tempChallenge.prevProof !== last.proof) {
-        triggerError702("Tentativa de confirmação sem desafio ativo ou fora da sequência.");
-        return;
-      }
+$("btnCriar").onclick = () => executar(criarDesafio);
+$("btnConfirmar").onclick = () => executar(() => aplicar(desafio));
+$("btnLimpar").onclick = () => executar(() => {
+  desafio = null;
+  responder("Temporário apagado.", "warn");
+  registrar("Estado temporário limpo manualmente.", "warn");
+});
+$("btnReplay").onclick = () => executar(testarReplay);
+$("btnTamper").onclick = () => executar(testarAdulteracao);
 
-      const newProof = simpleProof(`${tempChallenge.prevProof}|${tempChallenge.token}|${tempChallenge.amount}`);
-      const nextIdx = chain.length;
-      chain.push({
-        idx: nextIdx,
-        route: `${tempChallenge.sender} → ${tempChallenge.receiver}`,
-        amount: tempChallenge.amount,
-        prev: tempChallenge.prevProof,
-        proof: newProof
-      });
-
-      lastConfirmedProof = tempChallenge.token;
-      tempChallenge = null; // descarte imediato do estado temporário
-
-      document.getElementById("externalResponse").innerHTML = `<span class="badge-ok">200 OK</span> — Operação TX-0${nextIdx} confirmada e estado temporário apagado.`;
-      addLog(`TX-0${nextIdx} confirmada (${newProof}). Estado temporário apagado da memória.`, "ok");
-      render();
-    }
-
-    function clearTemp() {
-      tempChallenge = null;
-      addLog("Estado temporário limpo manualmente.", "warn");
-      render();
-    }
-
-    function triggerError702(internalReason) {
-      document.getElementById("externalResponse").innerHTML = `<span class="badge-err">ERRO 702</span> — Operação bloqueada. Sem detalhes externos.`;
-      addLog(`Bloqueio ERRO 702 disparado. Motivo interno: ${internalReason}`, "err");
-    }
-
-    function simulateReplay() {
-      if (!lastConfirmedProof) {
-        triggerError702("Replay tentado antes de existir operação confirmada.");
-        return;
-      }
-      triggerError702(`Reutilização de token já consumido (${lastConfirmedProof}).`);
-    }
-
-    function simulateTamper() {
-      const last = chain[chain.length - 1];
-      tempChallenge = {
-        token: "EL-FORJADO",
-        sender: "CONTA-A",
-        receiver: "CONTA-B",
-        amount: 9999,
-        prevProof: "ELO-ANTIGO-INVALIDO"
-      };
-      render();
-      triggerError702(`Quebra de sequência: esperado ${last.proof}, recebido ELO-ANTIGO-INVALIDO.`);
-      tempChallenge = null;
-      render();
-    }
-
-    render();
-  </script>
+executar(async () => {
+  const genesis = { idx: 0, sender: "SISTEMA", receiver: "CONTA-A", amount: 10000, prev: "NONE", nonce: "GENESIS" };
+  chain.push({ ...genesis, proof: await hashElo(genesis) });
+});
+</script>
 </body>
 </html>
